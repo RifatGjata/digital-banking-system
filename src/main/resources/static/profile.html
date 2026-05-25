@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — Digital Bank</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="app-wrapper">
+  <div id="sidebar-mount"></div>
+  <main class="main-content">
+    <div id="topbar-mount"></div>
+
+    <div class="content-body">
+      <div class="page-header"><h2>My Profile</h2></div>
+
+      <div class="row g-4">
+        <!-- Profile card -->
+        <div class="col-12 col-md-4">
+          <div class="form-card text-center">
+            <div id="profile-avatar" style="width:80px;height:80px;border-radius:50%;background:var(--primary);color:#fff;font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem"></div>
+            <h5 id="profile-name" class="mb-0">—</h5>
+            <div id="profile-role" class="mb-2"></div>
+            <div class="text-muted small" id="profile-email"></div>
+            <div class="text-muted small" id="profile-phone"></div>
+            <hr>
+            <div class="row text-center">
+              <div class="col">
+                <div class="fw-700" id="info-accounts">—</div>
+                <div class="text-muted" style="font-size:.75rem">Accounts</div>
+              </div>
+              <div class="col">
+                <div class="fw-700" id="info-member">—</div>
+                <div class="text-muted" style="font-size:.75rem">Member since</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit form -->
+        <div class="col-12 col-md-8">
+          <div class="form-card">
+            <div class="section-title">Edit Profile</div>
+            <div id="edit-err" class="alert alert-danger py-2 d-none"></div>
+            <form id="edit-form">
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label">First Name</label>
+                  <input type="text" id="firstName" class="form-control" minlength="2" required>
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" id="lastName" class="form-control" minlength="2" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="email" class="form-control" disabled>
+                  <div class="form-text">Email cannot be changed.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Phone Number</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                    <input type="tel" id="phone" class="form-control" placeholder="+1 555 0100">
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" id="save-btn">
+                  <span id="save-text">Save Changes</span>
+                  <span id="save-spin" class="spinner-border spinner-border-sm d-none ms-1"></span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="loadProfile()">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="form-card mt-3" style="border-left:3px solid #aaa">
+            <div class="section-title"><i class="bi bi-lock me-2"></i>Password</div>
+            <p class="text-muted mb-0" style="font-size:.85rem">
+              Password changes are not supported in this demo. To change your password, contact the administrator.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  document.getElementById('sidebar-mount').innerHTML = sidebarHtml();
+  document.getElementById('topbar-mount').innerHTML  = topbarHtml('Profile');
+  if (!Auth.initPage('Profile', '/profile.html')) throw 0;
+
+  async function loadProfile() {
+    const res = await API.getProfile();
+    if (!res || !res.ok) { toast('Failed to load profile', 'error'); return; }
+    const d = (await res.json()).data;
+
+    // Avatar
+    const initials = (d.firstName[0] + d.lastName[0]).toUpperCase();
+    document.getElementById('profile-avatar').textContent = initials;
+    document.getElementById('profile-name').textContent  = `${d.firstName} ${d.lastName}`;
+    document.getElementById('profile-role').innerHTML    = `<span class="badge-status badge-${d.role.toLowerCase()}">${d.role}</span>`;
+    document.getElementById('profile-email').textContent = d.email;
+    document.getElementById('profile-phone').textContent = d.phoneNumber || 'No phone on file';
+    document.getElementById('info-member').textContent   = fmtDateShort(d.createdAt);
+
+    // Form
+    document.getElementById('firstName').value = d.firstName;
+    document.getElementById('lastName').value  = d.lastName;
+    document.getElementById('email').value     = d.email;
+    document.getElementById('phone').value     = d.phoneNumber || '';
+
+    // Account count
+    const accRes = await API.getAccounts();
+    if (accRes && accRes.ok) {
+      const accData = await accRes.json();
+      document.getElementById('info-accounts').textContent = (accData.data || []).length;
+    }
+
+    // Update cached user
+    localStorage.setItem('user', JSON.stringify(d));
+  }
+
+  document.getElementById('edit-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('save-btn');
+    const spin = document.getElementById('save-spin');
+    const err = document.getElementById('edit-err');
+    btn.disabled = true; spin.classList.remove('d-none'); err.classList.add('d-none');
+
+    const body = {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName:  document.getElementById('lastName').value.trim(),
+    };
+    const phone = document.getElementById('phone').value.trim();
+    if (phone) body.phoneNumber = phone;
+
+    const res = await API.updateProfile(body);
+    btn.disabled = false; spin.classList.add('d-none');
+
+    if (res && res.ok) {
+      const d = (await res.json()).data;
+      localStorage.setItem('user', JSON.stringify(d));
+      toast('Profile updated!', 'success');
+      loadProfile();
+    } else {
+      const data = res ? await res.json() : {};
+      err.textContent = data.message || 'Update failed.';
+      err.classList.remove('d-none');
+    }
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>

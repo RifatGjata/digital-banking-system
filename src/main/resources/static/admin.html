@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Digital Bank</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="app-wrapper">
+  <div id="sidebar-mount"></div>
+  <main class="main-content">
+    <div id="topbar-mount"></div>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h2><i class="bi bi-shield-check me-2 text-primary"></i>Admin Panel</h2>
+        <button class="btn btn-outline-secondary btn-sm" onclick="loadAll()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+            <div><div class="stat-value" id="s-users">—</div><div class="stat-label">Total Users</div></div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon green"><i class="bi bi-credit-card-fill"></i></div>
+            <div><div class="stat-value" id="s-accounts">—</div><div class="stat-label">Accounts</div></div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon orange"><i class="bi bi-arrow-left-right"></i></div>
+            <div><div class="stat-value" id="s-txns">—</div><div class="stat-label">Transactions</div></div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon purple"><i class="bi bi-currency-dollar"></i></div>
+            <div><div class="stat-value" id="s-volume">—</div><div class="stat-label">Total Volume</div></div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div><div class="stat-value" id="s-alerts">—</div><div class="stat-label">Fraud Alerts</div></div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card"><div class="stat-icon green"><i class="bi bi-wallet-fill"></i></div>
+            <div><div class="stat-value" id="s-balance">—</div><div class="stat-label">Platform Balance</div></div></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-3" id="admin-tabs">
+        <li class="nav-item"><a class="nav-link active" href="#" data-tab="users"><i class="bi bi-people me-1"></i>Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-tab="transactions"><i class="bi bi-clock-history me-1"></i>Transactions</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-tab="alerts"><i class="bi bi-exclamation-triangle me-1"></i>Fraud Alerts</a></li>
+      </ul>
+
+      <!-- Users tab -->
+      <div id="tab-users">
+        <div class="table-card">
+          <div class="table-card-header">All Users
+            <div class="d-flex gap-2 align-items-center">
+              <label class="form-check-label small text-muted">Show disabled</label>
+              <input type="checkbox" id="show-disabled" class="form-check-input" onchange="loadUsers(0)">
+            </div>
+          </div>
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="users-body"><tr class="loading-row"><td colspan="7"><div class="spinner-border spinner-border-sm text-secondary me-2"></div>Loading…</td></tr></tbody>
+          </table>
+          <div class="pagination-bar" id="users-pg"></div>
+        </div>
+      </div>
+
+      <!-- Transactions tab -->
+      <div id="tab-transactions" class="d-none">
+        <div class="table-card">
+          <div class="table-card-header">All Transactions</div>
+          <table class="table table-hover mb-0">
+            <thead><tr><th></th><th>Reference</th><th>Type</th><th>From</th><th>To</th><th>Date</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+            <tbody id="txns-body"><tr class="loading-row"><td colspan="8"><div class="spinner-border spinner-border-sm text-secondary me-2"></div>Loading…</td></tr></tbody>
+          </table>
+          <div class="pagination-bar" id="txns-pg"></div>
+        </div>
+      </div>
+
+      <!-- Fraud Alerts tab -->
+      <div id="tab-alerts" class="d-none">
+        <div class="table-card">
+          <div class="table-card-header">Fraud Alerts
+            <div class="d-flex gap-2 align-items-center">
+              <label class="form-check-label small text-muted">Unresolved only</label>
+              <input type="checkbox" id="unresolved-only" class="form-check-input" checked onchange="loadAlerts(0)">
+            </div>
+          </div>
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Alert Type</th><th>Description</th><th>User</th><th>Transaction</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="alerts-body"><tr class="loading-row"><td colspan="7"><div class="spinner-border spinner-border-sm text-secondary me-2"></div>Loading…</td></tr></tbody>
+          </table>
+          <div class="pagination-bar" id="alerts-pg"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  document.getElementById('sidebar-mount').innerHTML = sidebarHtml();
+  document.getElementById('topbar-mount').innerHTML  = topbarHtml('Admin Panel');
+  if (!Auth.requireAdmin()) throw 0;
+  Auth.initPage('Admin Panel', '/admin.html');
+
+  // Tab switching
+  document.querySelectorAll('[data-tab]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    ['users','transactions','alerts'].forEach(t => document.getElementById(`tab-${t}`)?.classList.add('d-none'));
+    const name = a.dataset.tab;
+    document.getElementById(`tab-${name}`)?.classList.remove('d-none');
+    if (name === 'transactions') loadTxns(0);
+    if (name === 'alerts') loadAlerts(0);
+  }));
+
+  async function loadStats() {
+    const res = await API.getStats();
+    if (!res || !res.ok) return;
+    const d = (await res.json()).data;
+    document.getElementById('s-users').textContent    = d.totalUsers ?? '—';
+    document.getElementById('s-accounts').textContent = d.totalAccounts ?? '—';
+    document.getElementById('s-txns').textContent     = d.totalTransactions ?? '—';
+    document.getElementById('s-alerts').textContent   = d.pendingFraudAlerts ?? '—';
+    document.getElementById('s-volume').textContent   = fmtCurrency(d.totalTransactionVolume ?? 0);
+    document.getElementById('s-balance').textContent  = fmtCurrency(d.totalBalanceOnPlatform ?? 0);
+  }
+
+  async function loadUsers(page = 0) {
+    const tbody = document.getElementById('users-body');
+    tbody.innerHTML = loadingRow(7);
+    const res = await API.getUsers(page, 15);
+    if (!res || !res.ok) { tbody.innerHTML = emptyRow(7, 'Failed to load users'); return; }
+    const pg = (await res.json()).data;
+    const items = pg?.content || [];
+    if (!items.length) { tbody.innerHTML = emptyRow(7, 'No users found'); return; }
+
+    const showDisabled = document.getElementById('show-disabled').checked;
+    const visible = showDisabled ? items : items.filter(u => u.enabled);
+
+    tbody.innerHTML = visible.map(u => `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="topbar-avatar" style="width:28px;height:28px;font-size:.7rem">${(u.firstName[0]+u.lastName[0]).toUpperCase()}</div>
+            <span class="fw-500">${u.firstName} ${u.lastName}</span>
+          </div>
+        </td>
+        <td style="font-size:.85rem">${u.email}</td>
+        <td style="font-size:.82rem;color:#666">${u.phoneNumber || '—'}</td>
+        <td><span class="badge-status badge-${u.role.toLowerCase()}">${u.role}</span></td>
+        <td><span class="badge-status ${u.enabled ? 'badge-active' : 'badge-inactive'}">${u.enabled ? 'Active' : 'Disabled'}</span></td>
+        <td style="font-size:.8rem;color:#666">${fmtDateShort(u.createdAt)}</td>
+        <td>
+          ${u.enabled
+            ? `<button class="btn btn-sm btn-outline-danger" onclick="toggleUser('${u.id}', false)"><i class="bi bi-person-x"></i> Disable</button>`
+            : `<button class="btn btn-sm btn-outline-success" onclick="toggleUser('${u.id}', true)"><i class="bi bi-person-check"></i> Enable</button>`}
+        </td>
+      </tr>`).join('');
+
+    renderPagination('users-pg', pg.pageNumber ?? 0, pg.totalPages ?? 1, loadUsers);
+  }
+
+  async function toggleUser(id, enable) {
+    const res = enable ? await API.enableUser(id) : await API.disableUser(id);
+    if (res && res.ok) { toast(`User ${enable ? 'enabled' : 'disabled'}.`, 'success'); loadUsers(0); loadStats(); }
+    else toast('Action failed.', 'error');
+  }
+
+  async function loadTxns(page = 0) {
+    const tbody = document.getElementById('txns-body');
+    tbody.innerHTML = loadingRow(8);
+    const res = await API.getAllTxns(page, 15);
+    if (!res || !res.ok) { tbody.innerHTML = emptyRow(8, 'Failed to load transactions'); return; }
+    const pg = (await res.json()).data;
+    const items = pg?.content || [];
+    if (!items.length) { tbody.innerHTML = emptyRow(8, 'No transactions'); return; }
+    tbody.innerHTML = items.map(tx => `
+      <tr>
+        <td>${txIcon(tx.type)}</td>
+        <td class="mono" style="font-size:.78rem">${tx.transactionReference}</td>
+        <td><span class="badge-status badge-${tx.type.toLowerCase()}">${tx.type}</span></td>
+        <td class="mono" style="font-size:.78rem">${tx.fromAccount?.accountNumber ?? '—'}</td>
+        <td class="mono" style="font-size:.78rem">${tx.toAccount?.accountNumber ?? '—'}</td>
+        <td style="font-size:.8rem;color:#666">${fmtDate(tx.createdAt)}</td>
+        <td class="text-end fw-600">${fmtCurrency(tx.amount)}</td>
+        <td>${statusBadge(tx.status)}</td>
+      </tr>`).join('');
+    renderPagination('txns-pg', pg.pageNumber ?? 0, pg.totalPages ?? 1, loadTxns);
+  }
+
+  async function loadAlerts(page = 0) {
+    const tbody = document.getElementById('alerts-body');
+    tbody.innerHTML = loadingRow(7);
+    const unresolved = document.getElementById('unresolved-only').checked;
+    const res = await API.getFraudAlerts(unresolved, page, 15);
+    if (!res || !res.ok) { tbody.innerHTML = emptyRow(7, 'Failed to load alerts'); return; }
+    const pg = (await res.json()).data;
+    const items = pg?.content || [];
+    if (!items.length) { tbody.innerHTML = emptyRow(7, unresolved ? 'No pending fraud alerts 🎉' : 'No fraud alerts found'); return; }
+    tbody.innerHTML = items.map(a => `
+      <tr>
+        <td><span class="badge-status badge-flagged">${a.alertType.replace(/_/g,' ')}</span></td>
+        <td style="font-size:.82rem;max-width:260px">${a.description}</td>
+        <td style="font-size:.82rem">${a.user?.email ?? '—'}</td>
+        <td class="mono" style="font-size:.78rem">${a.transaction?.transactionReference ?? '—'}</td>
+        <td style="font-size:.8rem;color:#666">${fmtDate(a.createdAt)}</td>
+        <td>${a.resolved ? '<span class="badge-status badge-completed">Resolved</span>' : '<span class="badge-status badge-pending">Pending</span>'}</td>
+        <td>
+          ${!a.resolved ? `<button class="btn btn-sm btn-outline-success" onclick="resolveAlert('${a.id}')"><i class="bi bi-check-lg me-1"></i>Resolve</button>` : `<span class="text-muted small">by ${a.resolvedBy ?? '—'}</span>`}
+        </td>
+      </tr>`).join('');
+    renderPagination('alerts-pg', pg.pageNumber ?? 0, pg.totalPages ?? 1, loadAlerts);
+  }
+
+  async function resolveAlert(id) {
+    const res = await API.resolveAlert(id);
+    if (res && res.ok) { toast('Alert resolved.', 'success'); loadAlerts(0); loadStats(); }
+    else toast('Failed to resolve alert.', 'error');
+  }
+
+  function loadAll() { loadStats(); loadUsers(0); }
+  loadAll();
+</script>
+</body>
+</html>
