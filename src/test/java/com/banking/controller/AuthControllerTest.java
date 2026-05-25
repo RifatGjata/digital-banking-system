@@ -7,11 +7,15 @@ import com.banking.dto.response.UserResponse;
 import com.banking.enums.Role;
 import com.banking.service.AuthService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.banking.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AuthController.class)
+@Import(SecurityConfig.class)
 class AuthControllerTest {
 
     @Autowired
@@ -36,13 +41,16 @@ class AuthControllerTest {
     private AuthService authService;
 
     @MockBean
-    private com.banking.security.JwtAuthFilter jwtAuthFilter;
-
-    @MockBean
     private com.banking.security.JwtService jwtService;
 
     @MockBean
     private org.springframework.security.core.userdetails.UserDetailsService userDetailsService;
+
+    @MockBean
+    private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+
+    @MockBean
+    private AuthenticationProvider authenticationProvider;
 
     private AuthResponse buildAuthResponse() {
         UserResponse user = UserResponse.builder()
