@@ -1,0 +1,39 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# Spring Boot
+*.log
+logs/
+
+# Environment / Secrets
+.env
+*.env.local
+application-prod.yml
+application-local.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled
+*.class
+*.jar
+*.war
+*.ear
+
+# Build tools
+.gradle/
+build/
