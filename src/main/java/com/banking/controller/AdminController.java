@@ -32,8 +32,6 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Stats retrieved", userService.getAdminStats()));
     }
 
-    // ---- User Management ----
-
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<PageResponse<UserResponse>>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -57,16 +55,12 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("User disabled", userService.toggleUserEnabled(id, false)));
     }
 
-    // ---- Account Management ----
-
     @PatchMapping("/accounts/{accountNumber}/deactivate")
     public ResponseEntity<ApiResponse<AccountResponse>> adminDeactivateAccount(
             @PathVariable String accountNumber) {
         AccountResponse account = accountService.adminDeactivateAccount(accountNumber);
         return ResponseEntity.ok(ApiResponse.success("Account deactivated", account));
     }
-
-    // ---- Transaction Monitoring ----
 
     @GetMapping("/transactions")
     public ResponseEntity<ApiResponse<PageResponse<TransactionResponse>>> getAllTransactions(
@@ -76,8 +70,6 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Transactions retrieved",
                 transactionService.getAllTransactions(pageable)));
     }
-
-    // ---- Fraud Alerts ----
 
     @GetMapping("/fraud-alerts")
     public ResponseEntity<ApiResponse<PageResponse<FraudAlertResponse>>> getFraudAlerts(

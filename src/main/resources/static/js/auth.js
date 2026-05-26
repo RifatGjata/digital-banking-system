@@ -1,7 +1,3 @@
-/* ============================================================
-   auth.js — session helpers, guards, toasts, formatters
-   ============================================================ */
-
 const Auth = (() => {
   const isLoggedIn = () => !!localStorage.getItem('accessToken');
 
@@ -31,12 +27,10 @@ const Auth = (() => {
     return true;
   };
 
-  /* Render sidebar + topbar on every protected page */
   const initPage = (title, activeHref) => {
     if (!requireAuth()) return false;
     const user = getUser();
 
-    /* topbar */
     const topTitle = document.getElementById('page-title');
     if (topTitle) topTitle.textContent = title;
 
@@ -49,11 +43,9 @@ const Auth = (() => {
       topUser.textContent = `${user.firstName} ${user.lastName}`;
     }
 
-    /* show admin nav item */
     const adminNav = document.getElementById('admin-nav');
     if (adminNav && isAdmin()) adminNav.classList.remove('d-none');
 
-    /* highlight active link */
     document.querySelectorAll('.sidebar-nav .nav-link').forEach(a => {
       if (a.getAttribute('href') === activeHref) a.classList.add('active');
     });
@@ -63,7 +55,6 @@ const Auth = (() => {
   return { isLoggedIn, getUser, isAdmin, save, logout, requireAuth, requireAdmin, initPage };
 })();
 
-/* ── Toast ── */
 function toast(msg, type = 'success') {
   let container = document.getElementById('toast-container');
   if (!container) {
@@ -89,7 +80,6 @@ function toast(msg, type = 'success') {
   el.addEventListener('hidden.bs.toast', () => el.remove());
 }
 
-/* ── Formatters ── */
 function fmtCurrency(n, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(n ?? 0);
 }
@@ -130,12 +120,10 @@ function typeBadge(type) {
   return `<span class="badge-status badge-${type === 'CHECKING' ? 'checking' : 'savings'}">${type}</span>`;
 }
 
-/* ── Sidebar toggle (mobile) ── */
 function toggleSidebar() {
   document.getElementById('sidebar')?.classList.toggle('open');
 }
 
-/* ── Loading rows ── */
 function loadingRow(cols) {
   return `<tr class="loading-row"><td colspan="${cols}"><div class="spinner-border spinner-border-sm text-secondary me-2"></div>Loading…</td></tr>`;
 }
@@ -144,7 +132,6 @@ function emptyRow(cols, msg = 'No records found') {
   return `<tr><td colspan="${cols}"><div class="empty-state"><i class="bi bi-inbox"></i>${msg}</div></td></tr>`;
 }
 
-/* ── Pagination helpers ── */
 function renderPagination(containerId, page, totalPages, onPage) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -155,7 +142,6 @@ function renderPagination(containerId, page, totalPages, onPage) {
   el.innerHTML = html;
 }
 
-/* ── Shared sidebar HTML ── */
 function sidebarHtml() {
   return `
   <nav class="sidebar" id="sidebar">

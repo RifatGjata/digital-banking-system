@@ -1,7 +1,3 @@
-/* ============================================================
-   api.js — REST client with automatic JWT refresh
-   ============================================================ */
-
 const API = (() => {
   const BASE = '/v1';
 
@@ -45,18 +41,15 @@ const API = (() => {
     } catch { return false; }
   }
 
-  /* ── Auth ── */
   const login    = (email, password)   => request('POST', '/auth/login',         { email, password });
   const register = (data)              => request('POST', '/auth/register',       data);
   const refresh  = (refreshToken)      => request('POST', '/auth/refresh-token',  { refreshToken }, false);
 
-  /* ── Accounts ── */
   const getAccounts    = ()               => request('GET',   '/accounts');
   const getAccount     = (num)            => request('GET',   `/accounts/${num}`);
   const createAccount  = (accountType)    => request('POST',  '/accounts', { accountType, currency: 'USD' });
   const deactivateAcct = (num)            => request('PATCH', `/accounts/${num}/deactivate`);
 
-  /* ── Transactions ── */
   const getTransactions = (num, page = 0, size = 15) =>
     request('GET', `/transactions/account/${num}?page=${page}&size=${size}`);
   const getTransaction  = (ref)  => request('GET',  `/transactions/${ref}`);
@@ -64,11 +57,9 @@ const API = (() => {
   const deposit         = (data) => request('POST', '/transactions/deposit',   data);
   const withdraw        = (data) => request('POST', '/transactions/withdraw',  data);
 
-  /* ── User profile ── */
   const getProfile    = ()     => request('GET', '/users/me');
   const updateProfile = (data) => request('PUT', '/users/me', data);
 
-  /* ── Admin ── */
   const getStats      = ()                      => request('GET',   '/admin/stats');
   const getUsers      = (page = 0, size = 15)   => request('GET',   `/admin/users?page=${page}&size=${size}`);
   const enableUser    = (id)                    => request('PATCH', `/admin/users/${id}/enable`);

@@ -37,3 +37,7 @@ Thumbs.db
 # Build tools
 .gradle/
 build/
+
+# Local tooling
+.claude/
+.github/modernize/

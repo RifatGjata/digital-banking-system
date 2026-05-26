@@ -1,18 +1,19 @@
 # Digital Banking System
 
-A production-grade REST API for a digital banking platform built with Spring Boot. Features JWT authentication, role-based access control, money transfers, transaction history, and an automated fraud detection engine.
+A full-stack digital banking platform built with Spring Boot and vanilla JS. Features JWT authentication, role-based access control, money transfers, transaction history, and an automated fraud detection engine.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
 | Framework | Spring Boot 3.2.5 |
-| Language | Java 17 |
+| Language | Java 21 |
 | Database | PostgreSQL |
 | ORM | Spring Data JPA / Hibernate |
-| Auth | Spring Security + JWT (jjwt 0.12) |
+| Auth | Spring Security + JWT (jjwt 0.12.3) |
 | Validation | Jakarta Validation |
 | Build | Maven |
+| Frontend | Bootstrap 5 + vanilla JS |
 | Containerization | Docker / Docker Compose |
 
 ---
@@ -61,7 +62,7 @@ src/main/java/com/banking/
 
 ### 1. Prerequisites
 
-- Java 17+
+- Java 21+
 - Docker & Docker Compose (or a running PostgreSQL instance)
 
 ### 2. Run with Docker Compose
@@ -97,7 +98,7 @@ On first start, a default admin is created automatically:
 
 ## API Reference
 
-Base URL: `http://localhost:8080/api`
+Base URL: `http://localhost:8080`
 
 All protected endpoints require: `Authorization: Bearer <access_token>`
 
